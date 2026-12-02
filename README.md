@@ -345,7 +345,11 @@ Em PowerShell, use `$env:TEST_DATABASE_URL = 'postgresql://postgres:postgres@loc
 
 As funções em `internal/httpapi/factory_test.go` geram garagens, motoristas, veículos e viagens com um número explícito por cenário. Passe números diferentes para gerar chaves distintas. Use a função de personalização para definir os campos que importam para o caso e o método `insert` para persistir com SQL parametrizado. A factory de viagem aceita a duração do descanso e calcula `restUntil` depois da personalização dos horários.
 
-A validação do Docker Compose passou com e sem o perfil `test`. Em um projeto de demonstração isolado, o build da imagem foi concluído, o PostgreSQL 16 ficou saudável e a API iniciou após aplicar as migrations 001 e 002. O banco começou com 60 viagens do seed. As seis rotas retornaram HTTP 200 no fluxo de demonstração. A exportação de uma viagem cancelada teve 243 bytes, com três registros de 80 bytes ASCII terminados em LF. A suíte `go test ./... -count=1` passou em um container Go com PostgreSQL de teste separado.
+A configuração do Docker Compose passou com e sem o perfil `test`. Em um clone limpo, o build da imagem foi concluído, o PostgreSQL 16 ficou saudável e a API iniciou após aplicar automaticamente as migrations `001` e `002`. A conferência do seed confirmou 3 garagens, 6 terminais, 30 motoristas, 20 veículos e 60 viagens. `GET /health` retornou HTTP 200 com `{"status":"ok"}`.
+
+Com PostgreSQL de teste separado, a suíte completa passou com `go test -count=1 ./...` e com `go test -race -count=1 ./...` em um container Linux com `CGO_ENABLED=1`. A cobertura global foi de **84,3% das instruções**, medida com `go test -coverpkg=./...` e consolidada com `go tool cover -func`.
+
+No fluxo de demonstração isolado, as seis rotas retornaram HTTP 200. A exportação de uma viagem cancelada teve 243 bytes, com três registros de 80 bytes ASCII terminados em LF.
 
 ## Limitações e possíveis evoluções
 
